@@ -26,13 +26,30 @@ def has_text(blocks):
                         return True
     return False
 
+# 개정판(2026-12)에서 쓰는 칸이 새로 끼어든 단원의 칸 이름표.
+# 새 문서의 순서대로, 숫자는 처음 판에서 쓰던 칸 번호이고 'n1'은 새로 생긴 칸이다.
+# 이미 휴대폰에 저장된 답이 다른 칸으로 옮겨 가지 않게 하려면 숫자를 바꾸지 말 것.
+R = lambda a, b: list(range(a, b + 1))
+IDS = {
+    'l9': [1, 2, 3, 'n1', 4],
+    'g6': R(1, 4) + ['n1', 5, 6, 7, 8, 'n2', 9] + R(10, 14) + [15, 16, 'n3', 17] + R(18, 25),
+    'g7': R(1, 10) + ['n1', 11, 'n2', 12, 13, 'n3', 14, 'n4'] + R(16, 21) + ['n5', 22] + R(23, 32),
+    'g12': [1, 2, 3, 'n1'] + R(6, 13),
+    'g14': [1, 2, 3, 'n1'] + R(6, 13),
+    'g16': [1, 2, 3, 'n1'] + R(6, 13),
+    'o4': [1, 2, 4, 'n1', 'n2', 5, 'n3'],
+}
+NO_INPUT = {'o3'}  # 빈칸이 '위와 같음'을 뜻하는 일정표
+FIX = [('이 과정는', '이 과정은')]  # 원본 오타
+
 class Page:
     def __init__(self, pid):
         self.pid = pid
         self.n = 0
     def fid(self):
         self.n += 1
-        return f'{self.pid}.{self.n}'
+        ids = IDS.get(self.pid)
+        return f'{self.pid}.{ids[self.n - 1] if ids else self.n}'
 
 def inline(b, pg):
     txt = b['text']
@@ -102,6 +119,10 @@ SHD = {'E6EDE1': 'g', 'ECF1E7': 'g2', 'F5F1E8': 's'}
 
 def cell_html(c, pg, many_cols):
     if not has_text(c['blocks']):
+        if pg.pid in NO_INPUT:
+            return ''
+        if pg.pid == 'g19':  # 1~5점을 적는 칸
+            return f'<input class="blank" inputmode="numeric" maxlength="1" data-f="{pg.fid()}" style="width:4ch" aria-label="1에서 5점">'
         rows = 1 if many_cols else 3
         return f'<textarea data-f="{pg.fid()}" rows="{rows}" aria-label="쓰기"></textarea>'
     txt = ''.join(ptext(b) for b in c['blocks']).strip()
@@ -172,7 +193,11 @@ for key, fn, name, sub in BOOKS:
                 body = body[:k]
         pid = f'{key}{len([p for p in pages if p["book"] == key]) + 1}'
         pg = Page(pid)
-        pages.append({'id': pid, 'book': key, 'kick': kick, 'title': title, 'html': blocks_html(body, pg), 'nf': pg.n, 'about': title == '전인적 소그룹이란?'})
+        h = blocks_html(body, pg)
+        for a, b in FIX:
+            h = h.replace(a, b)
+        assert pid not in IDS or pg.n == len(IDS[pid]), (pid, pg.n)
+        pages.append({'id': pid, 'book': key, 'kick': kick, 'title': title, 'html': h, 'nf': pg.n, 'about': title == '전인적 소그룹이란?'})
 
 for p in pages:
     print(p['id'], p['kick'], '|', p['title'], p['nf'], len(p['html']), file=sys.stderr)

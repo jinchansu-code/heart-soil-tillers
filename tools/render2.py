@@ -22,7 +22,12 @@ def page_tabs(pid, first='읽기'):
     out = []
     if re.sub('<[^>]+>', '', pre).strip():
         out.append((first, pre))
-    out += tabs
+    for n, h in tabs:
+        # 긴 제목은 탭 이름만 줄이고, 뒷부분은 본문 첫 줄로 살린다
+        if n.startswith('매주 모임은 이렇게 흘러갑니다 — '):
+            n, rest = n.split(' — ', 1)
+            h = f'<p class="muted">{rest}.</p>' + h
+        out.append((n, h))
     return sub, out
 
 # check tables from p8, per week
@@ -34,7 +39,7 @@ p8weeks[-1] = (last[0], last[1][:cut])
 check_tab = [('저녁 점검', p8pre + f'<p class="big">{n}</p>' + h) for n, h in p8weeks]
 
 WEEKQ = [
-    ('무엇이 내 마음을 밟고 지나갔나?', '삭개오 (눅 19장)'),
+    ('무엇이 내 마음을 밟고 지나갔나? 내가 닫아건 자리는 어디인가?', '삭개오 (눅 19장)'),
     ('어릴 때 내려 버린 결론은 무엇인가?', '사마리아 여인 (요 4장)'),
     ('내 마음 한가운데 누가 앉아 있나?', '마르다와 마리아 (눅 10장)'),
     ('나는 무엇에 붙어 있는가?', '베드로의 회복 (요 21장)'),
@@ -67,7 +72,7 @@ if V == 'p':
     g3 = [unit('after', '네 주 다음에는', '가꾸기 모임으로', aft)]
     groups = [('처음이라면', g1, 'intro'), ('4주 과정', g2, 'lesson'), ('그다음', g3, 'intro')]
     META = dict(kicker='전인적 소그룹 4주 · 참가자 책자', title='마음밭 갈기', brand='마음밭 갈기', range='길가밭 · 돌밭 · 가시밭 · 옥토 — 네 번의 만남',
-                motto=dict(x='또 새 마음을 너희에게 주고 새 영을 너희 속에 두되 너희 육신에서 굳은 마음을 제거하고 부드러운 마음을 줄 것이며', r='에스겔 36:26'),
+                motto=dict(x='또 새 영을 너희 속에 두고 새 마음을 너희에게 주되 너희 육신에서 굳은 마음을 제거하고 부드러운 마음을 줄 것이며', r='에스겔 36:26'),
                 key='mbg2-p', admin=False, share=True, meet=False)
     title = '마음밭 갈기 참가자 책자'
     search = "전인적 소그룹 '마음밭 갈기' 4주 모임의 온라인 참가자 책자입니다. 길가밭, 돌밭, 가시밭, 옥토를 한 주씩 탭으로 나눠 읽고, 세 걸음 질문에 답을 적고 마친 부분을 표시하면 진도가 보입니다. 답은 이 기기에만 저장되며 백업 코드로 옮길 수 있고, 남색과 주황색의 휴대폰용 읽기 화면입니다."
@@ -82,7 +87,7 @@ if V == 'l':
     g3 = [single('l9', 'l9'), single('l10', 'l10')]
     groups = [('처음이라면', g1, 'intro'), ('4주 기경 모임 · 회기별 안내와 참가자 책자', g2, 'lesson'), ('네 주 다음에는', g3, 'intro')]
     META = dict(kicker='인도자용 · 4주 기경 모임', title='마음밭 갈기 인도자용', brand='마음밭 갈기 · 인도자', range='회기별 안내 · 참가자 책자 · 모임 진행',
-                motto=dict(x='너희가 자기를 위하여 공의를 심고 긍휼을 거두라 너희 묵은 땅을 기경하라 지금이 곧 여호와를 찾을 때니', r='호세아 10:12'),
+                motto=dict(x='너희가 자기를 위하여 공의를 심고 인애를 거두라 너희 묵은 땅을 기경하라 지금이 곧 여호와를 찾을 때니', r='호세아 10:12'),
                 key='mbg2-l', admin=True, share=False, meet=True, note='인도자용: 매 주 첫 탭이 인도자 안내이고, 그 뒤는 참가자 책자와 같은 내용입니다.',
                 links=[l for l in [dict(u=PURL, t='참가자 책자 열기', s='참가자에게 보내는 링크와 같은 화면') if PURL else None, dict(u=CURL, t='12주 리더 과정 열기', s='기경자 노트와 과정 운영 안내') if CURL else None] if l])
     title = '마음밭 갈기 인도자용'
@@ -106,7 +111,7 @@ if V == 'c':
     g6 = [single(f'o{i}', f'o{i}') for i in [1, 3, 4, 5, 6, 7, 8, 9]]
     groups = [('기경자 노트 · 12주 과정', g4, 'lesson'), ('매일 점검과 부록', g5, 'intro'), ('담임목사용 · 과정 운영 안내', g6, 'intro')]
     META = dict(kicker='마음밭 갈기 · 12주 리더 과정', title='기경자 노트', brand='마음밭 갈기 · 12주', range='1–4주 내 밭 갈기 · 5–8주 기경자 되기 · 9–12주 함께 갈기',
-                motto=dict(x='너희가 자기를 위하여 공의를 심고 긍휼을 거두라 너희 묵은 땅을 기경하라 지금이 곧 여호와를 찾을 때니', r='호세아 10:12'),
+                motto=dict(x='너희가 자기를 위하여 공의를 심고 인애를 거두라 너희 묵은 땅을 기경하라 지금이 곧 여호와를 찾을 때니', r='호세아 10:12'),
                 key='mbg2-c', admin=True, share=False, meet=True, note='1–4주는 참가자 책자로 직접 참여합니다. 이 교재는 5주부터 시작합니다.',
                 links=[l for l in [dict(u=PURL, t='참가자 책자 열기 (1–4주)', s='1–4주는 참가자로 이 책자를 씁니다') if PURL else None, dict(u=LURL, t='인도자용 열기 (9–12주)', s='함께 갈기 때 쓰는 회기별 안내') if LURL else None] if l])
     title = '마음밭 갈기 12주 리더 과정'
